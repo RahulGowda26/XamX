@@ -32,7 +32,7 @@ test.describe('VerteX AEGIS / Ghost Paper Final E2E & Visual QA Suite', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/login')
-    await expect(page.getByText('SELECT YOUR USER TYPE')).toBeVisible()
+    await expect(page.getByText('Choose your workspace')).toBeVisible()
     await expect(page.getByText('Platform Maintenance')).toHaveCount(0)
     await expect(page.getByText('Super Administrator')).toHaveCount(0)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01-user-type-selection.png'), fullPage: true })
@@ -60,7 +60,7 @@ test.describe('VerteX AEGIS / Ghost Paper Final E2E & Visual QA Suite', () => {
 
     await page.getByPlaceholder('Enter 6-digit OTP').fill(otpCode)
     await page.getByRole('button', { name: /Verify OTP/i }).click()
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Exam operations' })).toBeVisible()
     await assertNoHorizontalOverflow(page, 'central-authority-1440')
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '02-central-authority-overview.png'), fullPage: true })
 
@@ -180,11 +180,18 @@ test.describe('VerteX AEGIS / Ghost Paper Final E2E & Visual QA Suite', () => {
 
     // Desktop 1920 + Mobile 390 responsive checks
     await demoSwitchToRole(page, 'm.kulkarni')
+    await expect(page.getByRole('heading', { name: 'Development Demonstration Control Panel' })).toHaveCount(0)
     await page.setViewportSize({ width: 1920, height: 1080 })
     await assertNoHorizontalOverflow(page, 'desktop-1920')
     await page.setViewportSize({ width: 390, height: 844 })
     await assertNoHorizontalOverflow(page, 'mobile-390')
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '24-mobile-390x844.png'), fullPage: true })
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '24-mobile-390x844.png') })
+    await page.getByRole('button', { name: 'Open workspace navigation' }).click()
+    const mobileNavigation = page.getByRole('dialog', { name: 'Workspace navigation' })
+    await expect(mobileNavigation).toBeVisible()
+    await mobileNavigation.getByRole('link', { name: 'Examinations' }).click()
+    await expect(page).toHaveURL(/\/examinations$/)
+    await expect(mobileNavigation).toHaveCount(0)
 
     expect(errors).toEqual([])
   })

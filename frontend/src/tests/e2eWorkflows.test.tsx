@@ -57,7 +57,7 @@ describe('Six-Workspace Authentication, OTP Expiry & Route Boundaries', () => {
 
   it('rejects role-mismatch credential attempts in LoginPortalPage without granting selected role', async () => {
     renderAt('/login')
-    expect(screen.getByText(/SELECT YOUR USER TYPE/i)).toBeInTheDocument()
+    expect(screen.getByText(/Choose your workspace/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Continue as Central Authority/i }))
 
     const identifierInput = screen.getByPlaceholderText('m.kulkarni')

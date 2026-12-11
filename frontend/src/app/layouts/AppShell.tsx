@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Bell, ChevronDown, FlaskConical, LogOut, Search, Settings } from 'lucide-react'
+import {
+  Activity, Bell, Building2, ChevronDown, ClipboardCheck, FileClock, FilePlus2,
+  FlaskConical, History, LayoutDashboard, LockKeyhole, Menu, ScrollText,
+  LogOut, Search, Settings, ShieldAlert, ShieldCheck, Users, X,
+} from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Modal } from '@/components/ui/Modal'
 import { DemoControlDrawer } from '@/features/demo/DemoControlDrawer'
@@ -14,55 +18,57 @@ import { useAegisStore } from '@/stores/aegisStore'
 interface NavItem {
   label: string
   path: string
+  group: string
+  icon: typeof LayoutDashboard
 }
 
 const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
   exam_authority: [
-    { label: 'Overview', path: '/command' },
-    { label: 'Examinations', path: '/examinations' },
-    { label: 'GhostForge', path: '/ghostforge' },
-    { label: 'Fairness', path: '/fairness' },
-    { label: 'Centres', path: '/centres' },
-    { label: 'Secure Release', path: '/release' },
-    { label: 'GhostLedger', path: '/ghostledger' },
-    { label: 'Incidents', path: '/incidents' },
-    { label: 'Compliance', path: '/compliance' },
+    { label: 'Overview', path: '/command', group: 'Workspace', icon: LayoutDashboard },
+    { label: 'Examinations', path: '/examinations', group: 'Workspace', icon: ClipboardCheck },
+    { label: 'GhostForge', path: '/ghostforge', group: 'Prepare', icon: FilePlus2 },
+    { label: 'Fairness', path: '/fairness', group: 'Prepare', icon: Activity },
+    { label: 'Centres', path: '/centres', group: 'Deliver', icon: Building2 },
+    { label: 'Secure Release', path: '/release', group: 'Deliver', icon: LockKeyhole },
+    { label: 'GhostLedger', path: '/ghostledger', group: 'Review', icon: ScrollText },
+    { label: 'Incidents', path: '/incidents', group: 'Review', icon: ShieldAlert },
+    { label: 'Compliance', path: '/compliance', group: 'Review', icon: ShieldCheck },
   ],
   trustee: [
-    { label: 'Overview', path: '/trustee' },
-    { label: 'Release Authorization', path: '/trustee/authorize' },
-    { label: 'Trustee Status', path: '/trustee/status' },
-    { label: 'Approval History', path: '/trustee/history' },
+    { label: 'Overview', path: '/trustee', group: 'Workspace', icon: LayoutDashboard },
+    { label: 'Release Authorization', path: '/trustee/authorize', group: 'Release', icon: LockKeyhole },
+    { label: 'Trustee Status', path: '/trustee/status', group: 'Release', icon: ShieldCheck },
+    { label: 'Approval History', path: '/trustee/history', group: 'Records', icon: History },
   ],
   centre_admin: [
-    { label: 'Overview', path: '/centres' },
-    { label: 'Paper Selection', path: '/centre/selection' },
-    { label: 'Packages', path: '/centre/packages' },
-    { label: 'Secure Release', path: '/release' },
-    { label: 'Candidates', path: '/centre/candidates' },
-    { label: 'Offline Operations', path: '/centre/offline' },
-    { label: 'Audit', path: '/audit' },
+    { label: 'Overview', path: '/centres', group: 'Workspace', icon: LayoutDashboard },
+    { label: 'Paper Selection', path: '/centre/selection', group: 'Exam setup', icon: ClipboardCheck },
+    { label: 'Packages', path: '/centre/packages', group: 'Exam setup', icon: FileClock },
+    { label: 'Secure Release', path: '/release', group: 'Exam day', icon: LockKeyhole },
+    { label: 'Candidates', path: '/centre/candidates', group: 'Exam day', icon: Users },
+    { label: 'Offline Operations', path: '/centre/offline', group: 'Exam day', icon: Activity },
+    { label: 'Audit', path: '/audit', group: 'Records', icon: ScrollText },
   ],
   paper_setter: [
-    { label: 'Overview', path: '/setter' },
-    { label: 'Create Question', path: '/setter/new' },
-    { label: 'My Questions', path: '/setter/questions' },
-    { label: 'Submission Review', path: '/setter/review' },
+    { label: 'Overview', path: '/setter', group: 'Workspace', icon: LayoutDashboard },
+    { label: 'Create Question', path: '/setter/new', group: 'Question bank', icon: FilePlus2 },
+    { label: 'My Questions', path: '/setter/questions', group: 'Question bank', icon: ClipboardCheck },
+    { label: 'Submission Review', path: '/setter/review', group: 'Question bank', icon: FileClock },
   ],
   security_ops: [
-    { label: 'Overview', path: '/investigator' },
-    { label: 'Evidence Vault', path: '/investigator/evidence' },
-    { label: 'GhostTrace', path: '/ghosttrace' },
-    { label: 'GhostBrain', path: '/incidents' },
-    { label: 'GhostResponse', path: '/investigator/response' },
-    { label: 'Integrity', path: '/ghostledger' },
+    { label: 'Overview', path: '/investigator', group: 'Workspace', icon: LayoutDashboard },
+    { label: 'Evidence Vault', path: '/investigator/evidence', group: 'Investigations', icon: LockKeyhole },
+    { label: 'GhostTrace', path: '/ghosttrace', group: 'Investigations', icon: Activity },
+    { label: 'GhostBrain', path: '/incidents', group: 'Investigations', icon: ShieldAlert },
+    { label: 'GhostResponse', path: '/investigator/response', group: 'Investigations', icon: ShieldCheck },
+    { label: 'Integrity', path: '/ghostledger', group: 'Records', icon: ScrollText },
   ],
   super_admin: [
-    { label: 'Maintenance', path: '/maintenance/admin' },
-    { label: 'Users', path: '/admin/users' },
-    { label: 'Audit', path: '/audit' },
-    { label: 'Compliance', path: '/compliance' },
-    { label: 'System Health', path: '/diagnostics' },
+    { label: 'Maintenance', path: '/maintenance/admin', group: 'Administration', icon: Settings },
+    { label: 'Users', path: '/admin/users', group: 'Administration', icon: Users },
+    { label: 'Audit', path: '/audit', group: 'Governance', icon: ScrollText },
+    { label: 'Compliance', path: '/compliance', group: 'Governance', icon: ShieldCheck },
+    { label: 'System Health', path: '/diagnostics', group: 'Governance', icon: Activity },
   ],
   candidate: [],
 }
@@ -91,6 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [cmdQuery, setCmdQuery] = useState('')
   const [demoOpen, setDemoOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => {
     const id = window.setInterval(() => setUtcNow(new Date()), 1000)
@@ -137,19 +144,26 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      {/* Row 1 + Row 2 Horizontal Top Navigation */}
+      {/* Persistent XamX workspace header */}
       <header className="sticky top-0 z-30 border-b border-white/15 bg-black/95 backdrop-blur-md">
         {/* Row 1: Brand + Context + Time + User Menu */}
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 shrink items-center gap-3">
-            <Link to={roleDef.landingRoute} className="font-condensed truncate text-sm font-bold tracking-[0.1em] uppercase whitespace-nowrap sm:text-lg sm:tracking-[0.12em]">
-              <span className="text-white">VERTEX</span>
-              <span className="mx-1 text-[#A1A1AA] sm:mx-1.5">/</span>
-              <span className="text-[#FFD60A]">AEGIS</span>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open workspace navigation"
+              aria-expanded={mobileNavOpen}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-white/20 text-white hover:border-[#FFD60A]/70 lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <Link to={roleDef.landingRoute} className="font-condensed truncate text-base font-bold tracking-[0.12em] uppercase whitespace-nowrap sm:text-lg">
+              <span className="text-[#FFD60A]">X</span><span className="text-white">amX</span>
             </Link>
             <span className="hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
             <span className="hidden font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA] md:inline">
-              EXAMINATION SECURITY PLATFORM
+              SECURE EXAM OPERATIONS
             </span>
           </div>
 
@@ -243,37 +257,57 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Row 2: Role-Specific Horizontal Navigation with 3px Yellow Active Underline */}
-        <nav
-          aria-label="Role navigation"
-          className="mx-auto flex max-w-[1600px] items-center gap-6 overflow-x-auto border-t border-white/10 px-4 sm:px-6"
-        >
-          {allowedNav.map((item) => {
-            const active =
-              location.pathname === item.path ||
-              (item.path === '/investigator' && location.pathname === '/security-ops')
-            return (
-              <Link
-                key={`${item.path}:${item.label}`}
-                to={item.path}
-                className={cn(
-                  'whitespace-nowrap border-b-[3px] py-3 text-sm font-medium transition-colors',
-                  active
-                    ? 'border-[#FFD60A] text-white'
-                    : 'border-transparent text-[#A1A1AA] hover:text-white'
-                )}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-        </nav>
       </header>
 
-      {/* Main Workspace */}
-      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
-        {children}
-      </main>
+      <div className="mx-auto flex w-full max-w-[1800px]">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col border-r border-white/10 bg-[#080809] px-3 py-5 lg:flex">
+          <div className="mb-5 px-2">
+            <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA]">Your workspace</p>
+            <p className="mt-1 truncate text-sm font-semibold text-white">{roleDef.shortLabel}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">{roleDef.description}</p>
+          </div>
+          <nav aria-label="Role navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto">
+            {[...new Set(allowedNav.map((item) => item.group))].map((group) => (
+              <div key={group}>
+                <p className="mb-1 px-2 font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#71717A]">{group}</p>
+                <div className="space-y-0.5">
+                  {allowedNav.filter((item) => item.group === group).map((item) => {
+                    const active = location.pathname === item.path || (item.path === '/investigator' && location.pathname === '/security-ops')
+                    const Icon = item.icon
+                    return <Link key={`${item.path}:${item.label}`} to={item.path} onClick={() => setMobileNavOpen(false)} aria-current={active ? 'page' : undefined} className={cn('flex items-center gap-3 rounded-[8px] border px-2.5 py-2 text-[13px] transition-colors', active ? 'border-[#FFD60A]/30 bg-[#FFD60A]/10 text-white' : 'border-transparent text-[#A1A1AA] hover:border-white/10 hover:bg-white/[0.04] hover:text-white')}>
+                      <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#FFD60A]' : 'text-[#71717A]')} />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+          <div className="mt-4 border-t border-white/10 px-2 pt-3">
+            <p className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#71717A]">Session mode</p>
+            <p className="mt-1 flex items-center gap-2 text-xs text-[#E3E5E8]"><span className="h-1.5 w-1.5 rounded-full bg-[#FFD60A]" />{runtime.dataMode === 'live' ? 'Live environment' : 'Demo environment'}</p>
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Workspace navigation">
+          <button type="button" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 bg-black/75" />
+          <aside className="relative flex h-full w-[min(20rem,88vw)] flex-col border-r border-white/15 bg-[#080809] px-4 py-4 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+              <div><p className="font-condensed text-lg font-bold tracking-[0.12em] text-white"><span className="text-[#FFD60A]">X</span>amX</p><p className="mt-1 text-xs text-[#A1A1AA]">{roleDef.shortLabel} workspace</p></div>
+              <button type="button" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} className="rounded-[8px] border border-white/20 p-2 text-[#A1A1AA] hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <nav aria-label="Role navigation" className="flex-1 space-y-5 overflow-y-auto">
+              {[...new Set(allowedNav.map((item) => item.group))].map((group) => <div key={group}><p className="mb-1 px-2 font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#71717A]">{group}</p><div className="space-y-0.5">{allowedNav.filter((item) => item.group === group).map((item) => { const Icon = item.icon; const active = location.pathname === item.path; return <Link key={`${item.path}:${item.label}`} to={item.path} onClick={() => setMobileNavOpen(false)} aria-current={active ? 'page' : undefined} className={cn('flex items-center gap-3 rounded-[8px] border px-2.5 py-2.5 text-sm', active ? 'border-[#FFD60A]/30 bg-[#FFD60A]/10 text-white' : 'border-transparent text-[#A1A1AA] hover:bg-white/[0.04] hover:text-white')}><Icon className={cn('h-4 w-4', active ? 'text-[#FFD60A]' : 'text-[#71717A]')} />{item.label}</Link> })}</div></div>)}
+            </nav>
+            <p className="border-t border-white/10 pt-3 text-xs text-[#A1A1AA]">{roleDef.description}</p>
+          </aside>
+        </div>
+      )}
 
       {/* Subtle Transient Toast */}
       {toasts.length > 0 && (

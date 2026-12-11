@@ -313,13 +313,11 @@ export function LoginPortalPage({ maintenanceOnly = false }: { maintenanceOnly?:
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
         <div className="flex items-center gap-3">
           <span className="font-condensed text-lg font-bold tracking-[0.12em] uppercase">
-            <span className="text-white">VERTEX</span>
-            <span className="mx-1.5 text-[#A1A1AA]">/</span>
-            <span className="text-[#FFD60A]">AEGIS</span>
+            <span className="text-[#FFD60A]">X</span><span className="text-white">amX</span>
           </span>
           <span className="hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
           <span className="hidden font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA] sm:inline">
-            GHOST PAPER · EXAMINATION SECURITY PLATFORM
+            SECURE EXAM OPERATIONS
           </span>
         </div>
 
@@ -353,13 +351,13 @@ export function LoginPortalPage({ maintenanceOnly = false }: { maintenanceOnly?:
           </div>
 
           <h1 className="font-condensed text-2xl font-bold uppercase tracking-[0.06em] text-white">
-            {step === 'role_select' && 'SELECT YOUR USER TYPE'}
+            {step === 'role_select' && 'Choose your workspace'}
             {step === 'credentials' && `${selectedRoleDef.label} Authentication`}
             {step === 'factors' && 'Complete Secondary Verification'}
             {step === 'recovery' && 'Account Recovery Workflow'}
           </h1>
           <p className="mt-1 text-xs text-[#A1A1AA]">
-            Selecting a user type configures the authentication workflow only; permissions resolve strictly from the verified backend identity.
+            Choose the workspace that matches your role. Access is confirmed against your verified account when you sign in.
           </p>
 
           <div className="mt-4 grid w-full grid-cols-3 gap-1.5">
@@ -716,7 +714,7 @@ export function LoginPortalPage({ maintenanceOnly = false }: { maintenanceOnly?:
       </main>
 
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-[11px] text-[#A1A1AA]">
-        <span>Team Zero-Day · VerteX AEGIS Ghost Paper</span>
+        <span>Team Zero-Day · XamX Examination Platform</span>
         <span>
           Client-side role checks are non-authoritative; backend enforcement applies in live mode.
         </span>

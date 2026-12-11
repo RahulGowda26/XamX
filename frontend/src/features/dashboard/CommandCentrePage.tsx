@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Calendar, ChevronRight, RefreshCw } from 'lucide-react'
+import { Calendar, ChevronRight, ClipboardCheck, RefreshCw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { ConnectionIndicator } from '@/components/shared/ConnectionIndicator'
 import { DotMatrixNumber } from '@/components/shared/DotMatrixNumber'
 import { GlassPanel } from '@/components/shared/GlassPanel'
 import { LifecycleStrip, type LifecycleStageItem } from '@/components/shared/LifecycleStrip'
 import { MetricList } from '@/components/shared/MetricList'
+import { PageHeader } from '@/components/shared/PageHeader'
 import { ReleaseCountdown } from '@/components/shared/ReleaseCountdown'
 import { StatusTag } from '@/components/shared/StatusTag'
 import { TrusteeProgress } from '@/components/shared/TrusteeProgress'
@@ -142,12 +143,26 @@ export function CommandCentrePage() {
   ]
 
   const completedStages = lifecycleStages.filter((s) => s.state === 'completed').length
+  const recommendedNext = openIncidents > 0
+    ? { title: 'Review open security incidents', detail: `${openIncidents} incident${openIncidents === 1 ? '' : 's'} need attention in the incident workspace.`, action: 'Open incidents', path: '/incidents' }
+    : !fairness.passed
+      ? { title: 'Review paper fairness', detail: 'The current fairness check has not passed. Review the report before proceeding.', action: 'Review fairness', path: '/fairness' }
+      : approvedTrustees < releaseState.quorumRequired
+        ? { title: 'Complete release approvals', detail: `${approvedTrustees} of ${releaseState.quorumRequired} required trustee approvals are recorded.`, action: 'Open release gate', path: '/release' }
+        : !releaseState.released
+          ? { title: 'Review the scheduled release', detail: 'Trustee quorum is recorded. Check the release schedule and current gate status.', action: 'Review release', path: '/release' }
+          : selectedPapersCount < centres.length
+            ? { title: 'Check centre paper selection', detail: `${selectedPapersCount} of ${centres.length} centres have selected a paper.`, action: 'Review centres', path: '/centres' }
+            : { title: 'Review compliance evidence', detail: `${passedCompliance} of ${totalCompliance} compliance checks currently pass.`, action: 'Review compliance', path: '/compliance' }
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="sr-only">Overview</h1>
+      <PageHeader
+        title="Exam operations"
+        subtitle="Monitor preparation, centre readiness, release approvals, and examination integrity."
+        badge={<StatusTag tone={releaseState.released ? 'active' : 'outline'}>{releaseState.released ? 'RELEASED' : 'IN PROGRESS'}</StatusTag>}
+        actions={
+          <>
           <Select
             aria-label="Active Examination"
             value={examConfig.examId}
@@ -167,12 +182,29 @@ export function CommandCentrePage() {
             label="Time Service"
             status={backendStatus === 'unavailable' ? 'unavailable' : backendStatus}
           />
-        </div>
-        <Button size="xs" variant="secondary" loading={refreshing} onClick={handleRefreshDashboard}>
+          <Button size="xs" variant="secondary" loading={refreshing} onClick={handleRefreshDashboard}>
           <RefreshCw className="h-3 w-3" />
-          Refresh State
+          Refresh data
+          </Button>
+          </>
+        }
+      />
+
+      <GlassPanel className="flex flex-wrap items-center justify-between gap-4 border-[#FFD60A]/35 bg-[#FFD60A]/[0.04]">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[#FFD60A]/40 bg-[#FFD60A]/10 text-[#FFD60A]">
+            <ClipboardCheck className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#FFD60A]">Recommended next step</p>
+            <h2 className="mt-1 text-sm font-semibold text-white">{recommendedNext.title}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{recommendedNext.detail}</p>
+          </div>
+        </div>
+        <Button size="sm" variant="primary" onClick={() => navigate(recommendedNext.path)}>
+          {recommendedNext.action}<ChevronRight className="h-3.5 w-3.5" />
         </Button>
-      </div>
+      </GlassPanel>
 
       {/* Row 1: 64:36 Split matching reference */}
       <div className="grid gap-5 lg:grid-cols-[1.78fr_1fr]">

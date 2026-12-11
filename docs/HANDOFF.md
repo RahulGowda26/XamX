@@ -886,3 +886,13 @@ forensics, dashboard or compliance logic. All requirements pending.
 - `deploy/lan_prepare.sh` builds a separate LAN deployment (`~/ghost-lan`, ports 7443-7445, own CA, authority key copied, chain reused, time service on loopback). Guide: docs/LAN_DEPLOYMENT.md.
 - Rehearsal of that deployment on this Mac (loopback IPs, exam EX-LANREH1): 17/17 tests, 131/131 checks; trustee 3 signed in the browser with the real T3 keystore and quorum was reached. Live (84xx, EX-DEMO01) untouched.
 - **PENDING_PHYSICAL_VERIFICATION:** iPhone, 2 Android, Xiaomi, PC1-PC3. Blocker: the Mac has only a public-range wired address (50.50.49.83); the devices need one private router or hotspot.
+
+## 2026-12-11: XamX naming and UX refresh
+
+- **Branch/starting commit:** `main` at `c2a0a64`.
+- Updated browser title, description, favicon accent, login, candidate header, and workspace header to use XamX while retaining the black, white, and yellow visual identity.
+- Replaced role-specific horizontal navigation with grouped, permission-filtered desktop sidebar navigation and a mobile drawer. Kept route permissions and command search intact.
+- Refined the login portal's workspace guidance and added a dashboard recommended-next-step card driven by current incident, fairness, trustee quorum, release, and centre-selection state.
+- **Verification:** `npm run lint` passed with five pre-existing warnings outside this change; `npm run typecheck` passed; `npm test` passed (12 files, 70 tests); `npm run build` passed (existing chunk-size and Vite config warnings); `npm run test:e2e` passed (2 browser tests, covering login, candidate exam submission, all institutional workspaces, 390px overflow, and mobile navigation). `git diff --check` passed. The development server at `http://127.0.0.1:5173/` returned HTTP 200. Browser runs used synthetic/mock data; live production backend behavior was not exercised.
+- **Files changed:** `frontend/index.html`, `frontend/src/app/layouts/AppShell.tsx`, `frontend/src/app/layouts/ExamLayout.tsx`, `frontend/src/features/auth/LoginPortalPage.tsx`, `frontend/src/features/dashboard/CommandCentrePage.tsx`, `frontend/src/tests/e2eWorkflows.test.tsx`, `frontend/e2e/aegis.spec.ts`.
+- **Next action:** review the running experience in a browser at the URL above; no known blockers.

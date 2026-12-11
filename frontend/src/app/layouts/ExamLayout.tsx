@@ -37,9 +37,9 @@ export function ExamLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="font-condensed shrink-0 text-base font-bold uppercase tracking-[0.12em]">
-              <span className="text-white">VERTEX</span>
+              <span className="text-[#FFD60A]">X</span><span className="text-white">amX</span>
               <span className="mx-1.5 text-[#A1A1AA]">/</span>
-              <span className="text-[#FFD60A]">CANDIDATE</span>
+              <span className="text-[#E3E5E8]">CANDIDATE</span>
             </span>
             <span className="hidden h-4 w-px bg-white/20 sm:inline-block" aria-hidden="true" />
             <span className="hidden truncate font-mono-tech text-xs text-[#A1A1AA] md:inline">
